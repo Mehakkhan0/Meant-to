@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="en" data-b="cork">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Meant to</title>
+<meta name="description" content="Pin one thing you never got round to. The note falls off the board in 24 hours.">
+<meta property="og:title" content="Meant to">
+<meta property="og:description" content="Pin one thing you never got round to. The note falls off the board in 24 hours.">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8C%3C/text%3E%3C/svg%3E">
+<link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;min-height:100vh;font:16px/1.5 'Hanken Grotesk',system-ui,sans-serif}
+button,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid #2b6cff;outline-offset:3px}
+.sw{position:sticky;top:0;z-index:5;display:flex;justify-content:center;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px;background:rgba(20,20,20,.82);backdrop-filter:blur(8px)}
+.sw div{display:flex;gap:4px;background:#2b2b2b;border-radius:999px;padding:3px}
+.sw button{background:none;border:0;color:#bbb;border-radius:999px;padding:6px 16px;font-size:14px;font-weight:600;cursor:pointer}
+.sw button[aria-pressed="true"]{background:#fff;color:#111}
+
+[data-b="cork"] body{background:radial-gradient(rgba(48,28,10,.8) 1.7px,transparent 2.2px) 0 0/22px 22px,radial-gradient(rgba(48,28,10,.45) 1.2px,transparent 1.7px) 11px 12px/22px 22px,radial-gradient(rgba(255,225,180,.10) 1px,transparent 1.5px) 5px 14px/17px 17px,radial-gradient(130% 95% at 50% 20%,#8a6741,#6e4c2c);border-left:4px solid #2b1d10;border-top:4px solid #2b1d10;--ink:#2a2118;--chrome:#fbf1dc}
+[data-b="cork"] body::after{content:"";position:fixed;inset:0;pointer-events:none;z-index:0;box-shadow:inset 0 0 120px rgba(25,14,5,.5)}
+[data-b="chalk"] body{background:radial-gradient(120% 80% at 30% 0%,#34443d,#222d28);--ink:#2a2118;--chrome:#f2f0e4}
+.stage{position:relative;z-index:1;max-width:760px;margin:0 auto;padding:28px 18px 80px}
+.head{color:var(--chrome);font-family:'Caveat',cursive}
+h1{margin:0;font-size:clamp(56px,12vw,88px);line-height:.95;font-weight:700}
+.sub{margin:6px 0 24px 5px;font-size:25px;line-height:1.15;max-width:44ch;text-wrap:balance}
+.compose{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap;margin-bottom:26px}
+.paper{flex:1 1 260px;background:#fff59a;box-shadow:0 8px 14px rgba(0,0,0,.28);padding:12px 14px 10px;transform:rotate(-1deg);color:var(--ink)}
+.paper label{display:block;font-family:'Caveat',cursive;font-size:22px;font-weight:700}
+.paper textarea{width:100%;height:64px;resize:none;border:0;background:transparent;font-family:'Caveat',cursive;font-size:25px;line-height:1.05;padding:0}
+.paper textarea:focus-visible{outline:0}
+.paper .count{font-size:13px;opacity:.65}
+.pin-btn{align-self:flex-end;background:#c2362b;color:#fff;border:0;border-radius:10px;padding:11px 20px;font-weight:600;cursor:pointer;box-shadow:0 4px 8px rgba(0,0,0,.3)}
+.pin-btn:disabled{opacity:.45;cursor:default}
+.grave{color:var(--chrome);font-family:'Caveat',cursive;font-size:23px;margin-bottom:14px;opacity:.9}
+
+.board{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:24px 18px}
+.note{--a:0;position:relative;min-height:158px;padding:22px 12px 12px;color:var(--ink);background:var(--c);display:flex;flex-direction:column;justify-content:space-between;box-shadow:2px 8px 12px rgba(0,0,0,calc(.3 - var(--a)*.15));
+  opacity:calc(1 - var(--a)*.6);filter:saturate(calc(1 - var(--a)*.7)) sepia(calc(var(--a)*.35));
+  transform:rotate(calc(var(--r)*1deg + var(--a)*var(--r)*1.2deg));transition:opacity .5s,filter .5s,transform .3s}
+.note::before{content:"";position:absolute;top:7px;left:50%;width:13px;height:13px;margin-left:-7px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#ff8a7a,#b3261a 70%);box-shadow:0 3px 3px rgba(0,0,0,.35)}
+.note::after{content:"";position:absolute;right:0;bottom:0;width:calc(8px + var(--a)*34px);height:calc(8px + var(--a)*34px);background:linear-gradient(135deg,rgba(0,0,0,.0) 50%,rgba(0,0,0,.18) 50%,rgba(255,255,255,.55));box-shadow:-2px -2px 4px rgba(0,0,0,.12)}
+.note.new{animation:drop .45s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes drop{from{transform:translateY(-30px) scale(1.12) rotate(4deg);opacity:0}}
+.note p{margin:0;font-family:'Caveat',cursive;font-size:25px;line-height:1.02;color:rgba(42,33,24,calc(1 - var(--a)*.45))}
+.foot-r{display:flex;justify-content:space-between;align-items:center;margin-top:8px;font-size:13px}
+.same{background:rgba(255,255,255,.55);border:1px solid rgba(42,33,24,.35);border-radius:999px;padding:1px 11px;cursor:pointer;color:var(--ink);font-weight:600;white-space:nowrap;flex:none}
+.same[aria-pressed="true"]{background:#2a2118;color:#fff59a}
+.left{opacity:.7}
+.credit{color:var(--chrome);opacity:.75;font-size:14px;margin-top:34px}
+.hint{font-style:italic;color:var(--ink);opacity:.85;font-size:13px;line-height:1.35;margin:8px 0 0;padding-top:8px;border-top:1px dashed rgba(42,33,24,.3)}
+.toast{position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:10;background:#2a2118;color:#fff59a;padding:11px 16px;border-radius:10px;box-shadow:0 8px 20px rgba(0,0,0,.4);display:flex;gap:14px;align-items:center;font-size:15px;max-width:calc(100% - 32px);animation:pop .25s ease-out}
+.toast[hidden]{display:none}
+.toast button{background:none;border:0;color:#fff;text-decoration:underline;cursor:pointer;font-weight:600;padding:0}
+@keyframes pop{from{opacity:0;transform:translate(-50%,12px)}}
+.hint a,.care a{color:inherit;text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.care{background:#fbf1dc;color:#2a2118;padding:14px 16px;border-radius:4px;box-shadow:0 6px 12px rgba(0,0,0,.3);margin:0 0 22px;max-width:54ch;transform:rotate(-.6deg)}
+.care[hidden]{display:none}
+.care b{display:block;font-family:'Caveat',cursive;font-size:25px;line-height:1}
+.care p{margin:4px 0 0;font-size:15px}
+.rep{position:absolute;top:5px;right:8px;background:none;border:0;color:rgba(42,33,24,.6);font-size:12px;text-decoration:underline;cursor:pointer;padding:2px}
+.foot-r{gap:8px;flex-wrap:nowrap}
+.left{margin-left:auto;white-space:nowrap;font-size:12px}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.empty{grid-column:1/-1;list-style:none;color:var(--chrome);font-family:'Caveat',cursive;font-size:28px}
+</style>
+</head>
+<body>
+<main class="stage">
+  <div class="head">
+    <h1>Meant to.</h1>
+    <p class="sub">Pin one thing you never got round to. The note fades and falls off in 24 hours.</p>
+  </div>
+  <div class="compose">
+    <div class="paper">
+      <label for="t">I meant to&hellip;</label>
+      <textarea id="t" maxlength="90" placeholder="call my grandmother back"></textarea>
+      <span class="count" id="c">90 left</span>
+      <p class="hint">No links, contact details or names. Keep it anonymous.</p>
+    </div>
+    <button class="pin-btn" id="go" type="button" disabled>Pin it</button>
+  </div>
+  <div class="care" id="care" role="status" hidden></div>
+  <div class="toast" id="toast" role="status" hidden></div>
+  <div class="grave" id="grave"></div>
+  <ul class="board" id="board"></ul>
+  <p class="credit">Mockup with sample notes. Nothing you pin is saved.</p>
+</main>
+
+<script>
+var COLORS = ['#fff59a', '#ffc2d4', '#bff0d0', '#bfe3ff', '#ffd9a8'];
+var ROT = [-2.5, 1.8, -1, 2.6, -2, 1.2, -3, 2];
+var notes = [], faded = 0, newest = null;
+var board = document.getElementById('board'), t = document.getElementById('t'), go = document.getElementById('go');
+var c = document.getElementById('c'), care = document.getElementById('care'), tt = document.getElementById('toast'), tmr;
+
+var HEAVY = /\b(die|dying|suicid\w*|kill (myself|me)|end (my life|it all|it)|self.?harm\w*|hurt myself|overdose|not wake up|not be here|better off without me|don'?t want to (live|be here|exist))\b/i;
+var CONTACT = /(https?:\/\/|www\.|@\w{2,}|\S+@\S+\.\S+|\d{8,}|\b[\w-]+\.(com|net|org|io|in|co|me|app|xyz)\b)/i;
+var MSG = {
+  heavy: ['That sounds like a heavy one.', 'We don\u2019t pin this kind of note here, but you don\u2019t have to carry it alone. Free support by country: ', 'If you are in danger right now, call your local emergency number.'],
+  contact: ['Keep it anonymous.', 'Notes can\u2019t include links, handles, emails or phone numbers.'],
+  abuse: ['That one isn\u2019t a fit for the board.', 'Notes here are for small things left undone. Try rewording it.'],
+  rate: ['Take a breather.', 'That\u2019s a few notes in a short time. Come back a little later.'],
+  error: ['Couldn\u2019t pin that.', 'Something went wrong. Try again in a moment.']
+};
+
+function el(tag, cls, txt) { var e = document.createElement(tag); if (cls) e.className = cls; if (txt != null) e.textContent = txt; return e; }
+function hash(s) { var h = 0; for (var i = 0; i < s.length; i++) h = (h * 31 + s.charCodeAt(i)) | 0; return Math.abs(h); }
+function store(k) { try { return JSON.parse(localStorage.getItem(k) || '[]'); } catch (e) { return []; } }
+function keep(k, id) { try { var a = store(k); a.push(id); localStorage.setItem(k, JSON.stringify(a.slice(-500))); } catch (e) {} }
+function drop(k, id) { try { localStorage.setItem(k, JSON.stringify(store(k).filter(function (x) { return x !== id; }))); } catch (e) {} }
+var VID = (function () {
+  var v = null; try { v = localStorage.getItem('mt_vid'); } catch (e) {}
+  if (!v) { v = Math.random().toString(36).slice(2) + Date.now().toString(36) + Math.random().toString(36).slice(2); try { localStorage.setItem('mt_vid', v); } catch (e) {} }
+  return v;
+})();
+
+var API = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+function run(fn, a, b) {
+  var req;
+  if (fn === 'getBoard') {
+    req = fetch(API + '?action=board&t=' + Date.now());
+  } else {
+    var body = fn === 'addNote' ? { action: 'add', text: a, vid: b }
+      : { action: fn === 'sameNote' ? 'same' : 'report', id: a, vid: b };
+    // text/plain keeps this a "simple" request, so the browser doesn't need a CORS preflight
+    req = fetch(API, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(body) });
+  }
+  return req.then(function (r) { if (!r.ok) throw new Error('http ' + r.status); return r.json(); });
+}
+
+function toast(msg, undo) {
+  tt.textContent = ''; tt.appendChild(el('span', null, msg));
+  if (undo) { var u = el('button', null, 'Undo'); u.type = 'button'; u.addEventListener('click', function () { undo(); tt.hidden = true; }); tt.appendChild(u); }
+  tt.hidden = false; clearTimeout(tmr); tmr = setTimeout(function () { tt.hidden = true; }, 4000);
+}
+
+function showCare(k) {
+  var m = MSG[k] || MSG.error; care.textContent = '';
+  care.appendChild(el('b', null, m[0]));
+  var p = el('p', null, m[1]);
+  if (k === 'heavy') {
+    var a = el('a', null, 'findahelpline.com'); a.href = 'https://findahelpline.com'; a.target = '_blank'; a.rel = 'noopener';
+    p.appendChild(a); p.appendChild(document.createTextNode('. ' + m[2]));
+  }
+  care.appendChild(p); care.hidden = false;
+}
+
+function render() {
+  document.getElementById('grave').textContent = faded.toLocaleString('en-US') + ' notes have already fallen off.';
+  board.textContent = '';
+  var rep = store('mt_rep'), sam = store('mt_same'), shown = 0;
+  notes.forEach(function (p) {
+    if (rep.indexOf(p.id) > -1) return;
+    shown++;
+    var h = hash(p.id), li = el('li', 'note' + (p === newest ? ' new' : ''));
+    li.style.setProperty('--a', Math.min(1, Math.max(0, p.age / 24)));
+    li.style.setProperty('--c', COLORS[h % 5]);
+    li.style.setProperty('--r', ROT[h % 8]);
+    li.appendChild(el('p', null, 'I meant to ' + p.t + '.'));
+    var f = el('div', 'foot-r'), did = sam.indexOf(p.id) > -1;
+    var b = el('button', 'same', 'same \u00b7 ' + p.same); b.type = 'button';
+    b.setAttribute('aria-pressed', String(did));
+    b.setAttribute('aria-label', 'Same, ' + p.same + ' so far');
+    b.addEventListener('click', function () {
+      if (did) return;
+      keep('mt_same', p.id); p.same++; p.age = Math.max(0, p.age - 0.75); newest = null; render();
+      run('sameNote', p.id, VID).catch(function () {});
+    });
+    f.appendChild(b);
+    f.appendChild(el('span', 'left', p.age < 1 ? 'just now' : Math.max(1, Math.round(24 - p.age)) + 'h left'));
+    li.appendChild(f);
+    var rb = el('button', 'rep', 'report'); rb.type = 'button'; rb.setAttribute('aria-label', 'Report this note');
+    rb.addEventListener('click', function () {
+      keep('mt_rep', p.id); newest = null; render();
+      run('reportNote', p.id, VID).catch(function () {});
+      toast('Thanks for reporting. We\u2019ll take a look.', function () { drop('mt_rep', p.id); render(); });
+    });
+    li.appendChild(rb);
+    board.appendChild(li);
+  });
+  if (!shown) board.appendChild(el('li', 'empty', 'The board is empty. Pin the first note.'));
+}
+
+function load() {
+  return run('getBoard').then(function (d) { notes = d.notes || []; faded = d.faded || 0; newest = null; render(); })
+    .catch(function () { toast('Couldn\u2019t load the board. Pull to refresh.'); });
+}
+
+t.addEventListener('input', function () { c.textContent = (90 - t.value.length) + ' left'; go.disabled = !t.value.trim(); });
+go.addEventListener('click', function () {
+  var v = t.value.trim().replace(/^i meant to\s*/i, '').replace(/[.!]+$/, '');
+  if (!v) return;
+  if (HEAVY.test(v)) { showCare('heavy'); return; }
+  if (CONTACT.test(v)) { showCare('contact'); return; }
+  go.disabled = true; go.textContent = 'Pinning\u2026';
+  run('addNote', v, VID).then(function (r) {
+    go.textContent = 'Pin it';
+    if (!r || !r.ok) { go.disabled = !t.value.trim(); showCare(r && r.reason !== 'empty' ? r.reason : 'error'); return; }
+    care.hidden = true; newest = r.note; notes.unshift(newest);
+    t.value = ''; c.textContent = '90 left'; go.disabled = true; render();
+  }).catch(function () { go.textContent = 'Pin it'; go.disabled = !t.value.trim(); showCare('error'); });
+});
+
+load();
+setInterval(load, 60000);
+</script>
+</body>
+</html>
