@@ -10,6 +10,10 @@
 <meta property="og:type" content="website">
 <meta name="twitter:card" content="summary">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E%F0%9F%93%8C%3C/text%3E%3C/svg%3E">
+<link rel="preconnect" href="https://script.google.com">
+<link rel="preconnect" href="https://script.googleusercontent.com">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@500;700&family=Hanken+Grotesk:wght@500;600&display=swap" rel="stylesheet">
 <style>
 :root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
@@ -69,6 +73,9 @@ h1{margin:0;font-size:clamp(56px,12vw,88px);line-height:.95;font-weight:700}
 .left{margin-left:auto;white-space:nowrap;font-size:12px}
 @media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 .empty{grid-column:1/-1;list-style:none;color:var(--chrome);font-family:'Caveat',cursive;font-size:28px}
+.note.sk{min-height:158px;opacity:.55;filter:none;box-shadow:none;animation:pulse 1.2s ease-in-out infinite}
+.note.sk::before,.note.sk::after{display:none}
+@keyframes pulse{50%{opacity:.25}}
 </style>
 </head>
 <body>
@@ -82,7 +89,7 @@ h1{margin:0;font-size:clamp(56px,12vw,88px);line-height:.95;font-weight:700}
       <label for="t">I meant to&hellip;</label>
       <textarea id="t" maxlength="90" placeholder="call my grandmother back"></textarea>
       <span class="count" id="c">90 left</span>
-      <p class="hint">No links or contact details. Keep it anonymous.</p>
+      <p class="hint">No links, contact details or names. Keep it anonymous.</p>
     </div>
     <button class="pin-btn" id="go" type="button" disabled>Pin it</button>
   </div>
@@ -90,7 +97,7 @@ h1{margin:0;font-size:clamp(56px,12vw,88px);line-height:.95;font-weight:700}
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="grave" id="grave"></div>
   <ul class="board" id="board"></ul>
-  <p class="credit">Nothing you pin is saved.</p>
+  <p class="credit">Mockup with sample notes. Nothing you pin is saved.</p>
 </main>
 
 <script>
@@ -121,7 +128,7 @@ var VID = (function () {
   return v;
 })();
 
-var API = 'https://script.google.com/macros/s/AKfycbx_hHkggQIdITJIV_KbQTXKTjJp0n-xPK71XmjOXWJYoZk-9nDRgeO-ytXo2Zu-VJWJ/exec';
+var API = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
 
 function run(fn, a, b) {
   var req;
@@ -190,8 +197,31 @@ function render() {
 }
 
 function load() {
-  return run('getBoard').then(function (d) { notes = d.notes || []; faded = d.faded || 0; newest = null; render(); })
-    .catch(function () { toast('Couldn\u2019t load the board. Pull to refresh.'); });
+  return run('getBoard').then(function (d) {
+    notes = d.notes || []; faded = d.faded || 0; newest = null; render();
+    try { localStorage.setItem('mt_board', JSON.stringify({ n: notes, f: faded, ts: Date.now() })); } catch (e) {}
+  }).catch(function () { if (!notes.length) toast('Couldn\u2019t load the board. Pull to refresh.'); });
+}
+
+function skeleton() {
+  board.textContent = '';
+  for (var i = 0; i < 6; i++) {
+    var li = el('li', 'note sk');
+    li.style.setProperty('--a', 0); li.style.setProperty('--c', 'rgba(255,255,255,.16)'); li.style.setProperty('--r', ROT[i]);
+    board.appendChild(li);
+  }
+}
+
+// Show the last board straight away (from this browser), then refresh in the background.
+function boot() {
+  var cached = null;
+  try { cached = JSON.parse(localStorage.getItem('mt_board') || 'null'); } catch (e) {}
+  if (cached && cached.n && cached.n.length) {
+    var dh = (Date.now() - cached.ts) / 3600000;
+    notes = cached.n.map(function (n) { n.age += dh; return n; }).filter(function (n) { return n.age < 24; });
+    faded = cached.f || 0; render();
+  } else { skeleton(); }
+  load();
 }
 
 t.addEventListener('input', function () { c.textContent = (90 - t.value.length) + ' left'; go.disabled = !t.value.trim(); });
@@ -209,7 +239,7 @@ go.addEventListener('click', function () {
   }).catch(function () { go.textContent = 'Pin it'; go.disabled = !t.value.trim(); showCare('error'); });
 });
 
-load();
+boot();
 setInterval(load, 60000);
 </script>
 </body>
